@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: my_database
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+
+  liberty-app:
+    build: .
+    container_name: liberty_dev
+    ports:
+      - "9080:9080" # HTTP
+      - "9443:9443" # HTTPS
+      - "7777:7777" # Debugging Port
+    environment:
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - .:/project
+      - ~/.m2:/root/.m2  # Maven Cache teilen für schnelleren Build
+      - .:/project
+      - /project/target
+    depends_on:
+      - db
+    # Startet Liberty im Development Mode
+    command: mvn liberty:dev
